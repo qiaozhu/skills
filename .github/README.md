@@ -19,7 +19,8 @@
 ## 安装与业务项目更新
 
 ```bash
-# 在业务项目安装全部或指定 skills。
+# 在业务项目交互式自选、安装全部或指定 skills。
+pnpx skills add qiaozhu/skills
 pnpx skills add qiaozhu/skills --skill='*'
 pnpx skills add qiaozhu/skills --skill yxzn-lib
 
