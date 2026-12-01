@@ -56,6 +56,7 @@ const ANSI = {
   underline: '\x1B[4m',
   cyan: '\x1B[36m',
   green: '\x1B[32m',
+  red: '\x1B[31m',
   hideCursor: '\x1B[?25l',
   showCursor: '\x1B[?25h',
 }
@@ -370,6 +371,20 @@ async function selectItemsTui() {
   })
 }
 
+/** 打印全部选中项的安装结果汇总（按菜单选中顺序）。 */
+function printSummary(results) {
+  console.log('\n安装结果汇总：')
+  for (const entry of results) {
+    const detail = entry.item.type === 'coding' ? 'CODING_PRACTICES.md' : entry.item.repo
+    if (entry.ok) {
+      console.log(`  ${ANSI.green}✓${ANSI.reset} ${entry.item.name} ${ANSI.dim}(${detail})${ANSI.reset}`)
+    }
+    else {
+      console.log(`  ${ANSI.red}✗${ANSI.reset} ${entry.item.name} ${ANSI.dim}(${detail})${ANSI.reset} - ${entry.error}`)
+    }
+  }
+}
+
 async function main() {
   const flags = new Set(process.argv.slice(2))
 
@@ -402,22 +417,63 @@ async function main() {
   console.log(`已选择 ${selectedItems.length} 项：${selectedItems.map(item => item.name).join(', ')}`)
 
   const selectedSkills = selectedItems.filter(item => item.type === 'skill')
-  const shouldInstallCoding = selectedItems.some(item => item.type === 'coding')
+  const codingItem = selectedItems.find(item => item.type === 'coding')
+  const results = new Map()
 
   if (selectedSkills.length > 0) {
-    const runner = detectRunner()
-    for (const repo of REPO_ORDER) {
-      const repoSkills = selectedSkills.filter(item => item.repo === repo).map(item => item.name)
-      if (repoSkills.length === 0)
-        continue
-      const totalInRepo = ITEMS.filter(item => item.repo === repo).length
-      const skillArgs = isAllMode || repoSkills.length === totalInRepo ? ['*'] : repoSkills
-      installSkillRepo(runner, repo, skillArgs)
+    let runner = null
+    try {
+      runner = detectRunner()
+    }
+    catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      for (const item of selectedSkills)
+        results.set(item.id, { item, ok: false, error: message })
+    }
+
+    if (runner) {
+      for (const repo of REPO_ORDER) {
+        const repoItems = selectedSkills.filter(item => item.repo === repo)
+        if (repoItems.length === 0)
+          continue
+        const totalInRepo = ITEMS.filter(item => item.repo === repo).length
+        const skillArgs = isAllMode || repoItems.length === totalInRepo
+          ? ['*']
+          : repoItems.map(item => item.name)
+        try {
+          installSkillRepo(runner, repo, skillArgs)
+          for (const item of repoItems)
+            results.set(item.id, { item, ok: true })
+        }
+        catch (error) {
+          const message = error instanceof Error ? error.message : String(error)
+          for (const item of repoItems)
+            results.set(item.id, { item, ok: false, error: message })
+        }
+      }
     }
   }
 
-  if (shouldInstallCoding) {
-    await installCodingPractices()
+  if (codingItem) {
+    try {
+      await installCodingPractices()
+      results.set(codingItem.id, { item: codingItem, ok: true })
+    }
+    catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      results.set(codingItem.id, { item: codingItem, ok: false, error: message })
+    }
+  }
+
+  const orderedResults = selectedItems.map(item => results.get(item.id))
+  printSummary(orderedResults)
+
+  const failCount = orderedResults.filter(entry => !entry.ok).length
+  if (failCount > 0) {
+    const okCount = orderedResults.length - failCount
+    console.log(`\n部分安装任务失败（成功 ${okCount} / 失败 ${failCount}）。`)
+    process.exitCode = 1
+    return
   }
 
   console.log('\n全部安装任务已完成。')
