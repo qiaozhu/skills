@@ -1,14 +1,3 @@
-Read and follow [CODING_PRACTICES.md](CODING_PRACTICES.md) and the fork workflow in [.github/README.md](.github/README.md).
-
-## Fork maintenance rules
-
-- 所有代码必须写注释；遵循既有习惯、避免单次使用的过度抽象。
-- 业务项目的目录、框架版本、运行环境与格式化规则放在业务项目 AGENTS.md，不写入通用 skills。
-- 通用 skills 应检查目标项目实际依赖和配置，不把生成资料时使用的版本当作所有项目的强制版本。
-- `vendor/` 与同步产物不直接定制。通用修复记录在 `patches/*.json`，同步后运行 `pnpm patches:apply`；补丁冲突必须审核，不能跳过。
-- 大幅定制使用独立 skill 名称并注册到 `meta.ts` 的 manual，禁止与其他来源共用输出目录。
-- 发布前运行 `pnpm check:skills`、`pnpm test`、`pnpm lint` 和 `git diff --check`。日常同步用 `pnpm sync:skills`，审查后才使用提交发布命令。
-
 # Skills Generator
 
 Generate [Agent Skills](https://agentskills.io/home) from project documentation.
@@ -22,28 +11,21 @@ PLEASE STRICTLY FOLLOW THE BEST PRACTICES FOR SKILL: https://platform.claude.com
 
 ## Skill Source Types
 
-There are three types of skill sources. The project lists are defined in `meta.ts`:
+There are two types of skill sources. The project lists are defined in `meta.ts`:
 
 ### Type 1: Generated Skills (`sources/`)
 
-For OSS projects **without existing skills**. We clone the repo as a submodule and generate skills from their documentation.
+For OSS projects **without existing skills**. We clone the repo into `sources/` (git-ignored, not a git submodule) and generate skills from their documentation.
 
 - **Projects:** Vue, Nuxt, Vite, UnoCSS
 - **Workflow:** Read docs → Understand → Generate skills
 - **Source:** `sources/{project}/docs/`
 
-### Type 2: Synced Skills (`vendor/`)
+### Type 2: Hand-written Skills
 
-For projects that **already maintain their own skills**. We clone their repo as a submodule and sync specified skills to ours.
+For skills that are written by Anthony Fu with his preferences, experience, tastes and best practices.
 
-- **Projects:** Slidev, VueUse
-- **Workflow:** Pull updates → Copy specified skills (with optional renaming)
-- **Source:** `vendor/{project}/skills/{skill-name}/`
-- **Config:** Each vendor specifies which skills to sync and their output names in `meta.ts`
-
-### Type 3: Hand-written Skills
-
-Maintained manually in-repo (fork-specific), e.g. **`yxzn-lib`** under `skills/`.
+You don't need to do anything about them unless being asked.
 
 ## Repository Structure
 
@@ -57,41 +39,35 @@ Maintained manually in-repo (fork-specific), e.g. **`yxzn-lib`** under `skills/`
 │   └── {project}/
 │       └── docs/               # Read documentation from here
 │
-├── vendor/                     # Type 2: Projects with existing skills (sync only)
-│   └── {project}/
-│       └── skills/
-│           └── {skill-name}/   # Individual skills to sync
-│
-└── skills/                     # Output directory (generated or synced)
+└── skills/                     # Output directory
     └── {output-name}/
         ├── SKILL.md           # Index of all skills
         ├── GENERATION.md       # Tracking metadata (for generated skills)
-        ├── SYNC.md             # Tracking metadata (for synced skills)
         └── references/
             └── *.md            # Individual skill files
 ```
 
-**Important:** For Type 1 (generated), the `skills/{project}/` name must match `sources/{project}/`. For Type 2 (synced), the output name is configured in `meta.ts` and may differ from the source skill name.
+**Important:** For Type 1 (generated), the `skills/{project}/` name must match `sources/{project}/`.
 
 ## Workflows
 
-### For Generated Skills (Type 1)
+### For Generated Skills
 
 #### Adding a New Project
 
-1. **Add entry to `meta.ts`** in the `submodules` object:
+1. **Add entry to `meta.ts`** in the `sources` object:
    ```ts
-   export const submodules = {
+   export const sources = {
      // ... existing entries
      'new-project': 'https://github.com/org/repo',
    }
    ```
 
-2. **Run sync script** to clone the submodule:
+2. **Run init script** to clone the source:
    ```bash
    nr start init -y
    ```
-   This will clone the repository to `sources/{project}/`
+   This clones the repository to `sources/{project}/`. Use `nr start sync` to pull the latest docs and `nr start check` to see which sources are behind.
 
 3. **Follow the generation guide** below to create the skills
 
@@ -119,25 +95,6 @@ Maintained manually in-repo (fork-specific), e.g. **`yxzn-lib`** under `skills/`
 2. **Update** affected skill files based on changes
 3. **Update** `SKILL.md` with the new version of the tool/project and skills table.
 4. **Update** `GENERATION.md` with new SHA
-
-### For Synced Skills (Type 2)
-
-#### Initial Sync
-
-1. **Copy** specified skills from `vendor/{project}/skills/{skill-name}/` to `skills/{output-name}/`
-2. **Create** `SYNC.md` with the vendor git SHA
-
-#### Updating Synced Skills
-
-1. **Check** git diff since the SHA recorded in `SYNC.md`:
-   ```bash
-   cd vendor/{project}
-   git diff {old-sha}..HEAD -- skills/{skill-name}/
-   ```
-2. **Copy** changed files from `vendor/{project}/skills/{skill-name}/` to `skills/{output-name}/`
-3. **Update** `SYNC.md` with new SHA
-
-**Note:** Do NOT modify synced skills manually. Contribute general fixes upstream; maintain pending fixes as reviewed entries in `patches/*.json` and apply them after syncing. Keep project-specific policies in the consuming project AGENTS.md.
 
 ## File Formats
 
@@ -191,7 +148,7 @@ metadata:
 
 ### `GENERATION.md`
 
-Tracking metadata for generated skills (Type 1):
+Tracking metadata for generated skills:
 
 ```markdown
 # Generation Info
@@ -199,18 +156,6 @@ Tracking metadata for generated skills (Type 1):
 - **Source:** `sources/{project}`
 - **Git SHA:** `abc123def456...`
 - **Generated:** 2024-01-15
-```
-
-### `SYNC.md`
-
-Tracking metadata for synced skills (Type 2):
-
-```markdown
-# Sync Info
-
-- **Source:** `vendor/{project}/skills/{skill-name}`
-- **Git SHA:** `abc123def456...`
-- **Synced:** 2024-01-15
 ```
 
 ### `references/*.md`
@@ -248,7 +193,7 @@ Source references:
 
 ## Writing Guidelines
 
-When generating skills (Type 1 only):
+When generating skills:
 
 1. **Rewrite for agents** - Don't copy docs verbatim; synthesize for LLM consumption
 2. **Be practical** - Focus on usage patterns and code examples

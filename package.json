@@ -1,35 +1,27 @@
 {
   "type": "module",
   "private": true,
-  "packageManager": "pnpm@10.32.1",
+  "packageManager": "pnpm@12.8.1",
   "scripts": {
     "lint": "eslint .",
     "start": "node scripts/cli.ts",
-    "sync:upstream": "node scripts/sync-upstream.ts",
-    "sync:yxzn-lib": "node scripts/sync-yxzn-lib.ts",
-    "git:commit-push": "node scripts/git-commit-push.ts",
-    "publish:skills": "pnpm sync:skills && pnpm git:commit-push",
-    "prepare": "simple-git-hooks && git submodule update --init --recursive && node scripts/hint-coding.ts",
-    "patches:apply": "node scripts/skill-patches.ts",
-    "patches:check": "node scripts/skill-patches.ts --check",
-    "check:skills": "node scripts/validate-skills.ts",
-    "test": "node --test scripts/maintenance.test.ts",
-    "sync:skills": "pnpm sync:upstream && pnpm start sync && pnpm sync:yxzn-lib && pnpm patches:apply && pnpm check:skills"
+    "prepare": "simple-git-hooks && node scripts/cli.ts init -y && skills-npm"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^7.7.2",
-    "@clack/prompts": "^1.1.0",
-    "@types/node": "^25.5.0",
-    "eslint": "^10.0.3",
-    "lint-staged": "^16.3.3",
-    "simple-git-hooks": "^2.13.1",
-    "typescript": "^5.9.3",
-    "yaml": "^2.8.2"
+    "@antfu/eslint-config": "^9.5.1",
+    "@clack/prompts": "^1.8.1",
+    "@types/node": "^26.6.3",
+    "eslint": "^10.11.0",
+    "eslint-plugin-format": "^2.0.1",
+    "lint-staged": "^17.6.0",
+    "simple-git-hooks": "^2.14.0",
+    "skills-npm": "^4.0.0",
+    "typescript": "^6.0.3"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm lint-staged"
   },
   "lint-staged": {
-    "*.{js,ts,mjs,mts}": "eslint --fix"
+    "*": "eslint --fix --no-warn-ignored"
   }
 }

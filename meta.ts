@@ -1,18 +1,7 @@
-export interface VendorSkillMeta {
-  official?: boolean
-  source: string
-  /**
-   * 技能路径相对 vendor 根目录；默认 `skills`（即 `vendor/{name}/skills/{skill}/`）。
-   * 设为 `.` 时表示技能在 submodule 仓库根目录（例如整个仓库即一个 skill）。
-   */
-  skillsRoot?: string
-  skills: Record<string, string> // sourceSkillName -> outputSkillName
-}
-
 /**
- * Repositories to clone as submodules and generate skills from source
+ * Repositories to clone into `sources/` (git-ignored, see `scripts/cli.ts`) and generate skills from
  */
-export const submodules = {
+export const sources = {
   vue: 'https://github.com/vuejs/docs',
   nuxt: 'https://github.com/nuxt/nuxt',
   vite: 'https://github.com/vitejs/vite',
@@ -25,73 +14,15 @@ export const submodules = {
 }
 
 /**
- * Already generated skills, sync with their `skills/` directory
- */
-export const vendors: Record<string, VendorSkillMeta> = {
-  'slidev': {
-    official: true,
-    source: 'https://github.com/slidevjs/slidev',
-    skills: {
-      slidev: 'slidev',
-    },
-  },
-  'vueuse': {
-    official: true,
-    source: 'https://github.com/vueuse/vueuse',
-    skills: {
-      'vueuse-functions': 'vueuse-functions',
-    },
-  },
-  'tsdown': {
-    official: true,
-    source: 'https://github.com/rolldown/tsdown',
-    skills: {
-      tsdown: 'tsdown',
-    },
-  },
-  'vuejs-ai': {
-    source: 'https://github.com/vuejs-ai/skills',
-    skills: {
-      'vue-best-practices': 'vue-best-practices',
-      'vue-router-best-practices': 'vue-router-best-practices',
-      'vue-testing-best-practices': 'vue-testing-best-practices',
-    },
-  },
-  'turborepo': {
-    official: true,
-    source: 'https://github.com/vercel/turborepo',
-    skills: {
-      turborepo: 'turborepo',
-    },
-  },
-  'web-design-guidelines': {
-    source: 'https://github.com/vercel-labs/agent-skills',
-    skills: {
-      'web-design-guidelines': 'web-design-guidelines',
-    },
-  },
-  'claude-code': {
-    source: 'https://github.com/anthropics/claude-code',
-    skillsRoot: 'plugins/frontend-design/skills',
-    skills: {
-      'frontend-design': 'frontend-design',
-    },
-  },
-  'code-review-skill': {
-    source: 'https://github.com/awesome-skills/code-review-skill',
-    skillsRoot: '.',
-    skills: {
-      '.': 'code-review-skill',
-    },
-  },
-}
-
-/**
- * Hand-maintained skills (not generated from upstream docs sync).
- * 开发规范见仓库根目录 CODING_PRACTICES.md（非 skill、不同步上游）。
+ * Hand-written skills with Anthony Fu's preferences/tastes/recommendations
  */
 export const manual = [
-  'yxzn-lib',
   'antfu',
-  'antfu-design',
+  'antfu-create-pr',
+  'antfu-issue-triage',
+  'antfu-query',
+  'antfu-simplify',
+  'antfu-upgrade-deps',
+  'code-review-skill',
+  'yxzn-lib',
 ]
