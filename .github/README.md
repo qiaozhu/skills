@@ -65,7 +65,7 @@ git merge upstream/main
 
 - `meta.ts`：在 `manual` 数组末尾追加 `'yxzn-lib'`。
 - `.gitignore`：保留对本地凭据文件 `yxzn-lib-sync.auth.json` 的忽略规则。
-- fork 独立文件：`skills/yxzn-lib/`、`scripts/sync-yxzn-lib.ts`、`scripts/install.sh`、`yxzn-lib-sync.auth.example.json`、`CODING_PRACTICES.md`、`CLAUDE.md` 与 `.github/README.md`。
+- fork 独立文件：`skills/yxzn-lib/`、`scripts/sync-yxzn-lib.ts`、`scripts/install.sh`、`scripts/install.mjs`、`yxzn-lib-sync.auth.example.json`、`CODING_PRACTICES.md`、`CLAUDE.md` 与 `.github/README.md`。
 
 上游合并后如依赖版本有更新，可执行以下指令同步本地 `node_modules`（`--ignore-scripts` 可跳过 `prepare` 自动克隆全部 `sources/`）：
 
