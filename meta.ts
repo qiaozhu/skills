@@ -23,6 +23,5 @@ export const manual = [
   'antfu-query',
   'antfu-simplify',
   'antfu-upgrade-deps',
-  'code-review-skill',
   'yxzn-lib',
 ]

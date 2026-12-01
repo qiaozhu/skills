@@ -2,7 +2,7 @@
  * 从 yxzn-lib 仓库的 `skills-dist` 同步 skill 到 `skills/yxzn-lib/`。
  *
  * 用法:
- *   pnpm sync:yxzn-lib
+ *   node scripts/sync-yxzn-lib.ts
  *   node scripts/sync-yxzn-lib.ts --ref main
  *
  * 配置（勿提交 `yxzn-lib-sync.auth.json`，见 .gitignore）:

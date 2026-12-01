@@ -1,104 +1,100 @@
-# Coding Practices
+# 编码实践
 
-This is the fork-maintained coding policy template. Review and copy it into consuming projects separately from skills updates; project-specific constraints belong in each project AGENTS.md.
+本文档是项目通用的编码与协作规范，适用于所有代码开发与修改任务；项目特定的目录结构、依赖版本与构建约束见各项目的 `AGENTS.md`。若本文档的要求与其他 skills 中的建议发生冲突，以本文档为准。
 
+## 通用协作准则
 
-## Project-Specific Guidelines
+用于减少常见 LLM 编码失误的行为准则，可按需与项目特定规范合并。
 
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+**权衡原则：** 以下准则优先追求稳妥而非速度。对于非常简单的小任务，请酌情判断。
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+## 1. 编码前先思考
 
-## 1. Think Before Coding
+**不要臆测，不要隐藏困惑，主动说明权衡。**
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+在动手实现前：
 
-Before implementing:
+- 明确列出关键前提假设；当缺失的信息会影响正确性或改动范围时，先向用户确认。
+- 对于影响小且可逆的选择，遵循项目既有习惯并说明假设。
+- 如果存在更简单的方案，直接提出；必要时对不合理方案提出异议。
+- 仅在关键歧义阻塞后续工作时暂停依赖部分；独立可行的部分继续推进。
 
-- State material assumptions explicitly; ask when missing information affects correctness or scope.
-- For low-impact reversible choices, follow existing conventions and state the assumption.
-- If a simpler approach exists, say so. Push back when warranted.
-- Pause dependent work only for critical ambiguity; continue independent work.
+## 2. 简单优先
 
-## 2. Simplicity First
+**用最少的代码解决问题，不做推测性设计。**
 
-**Minimum code that solves the problem. Nothing speculative.**
+- 不实现超出需求的功能。
+- 不为仅使用一次的代码做抽象封装。
+- 不添加未被要求的“灵活性”或“可配置性”。
+- 不为不可能发生的场景编写错误处理。
+- 如果 200 行代码能用 50 行解决，请重写精简。
 
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
+自问：“资深工程师会觉得这里过度设计了吗？”如果会，就简化它。
 
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+## 3. 精准修改
 
-## 3. Surgical Changes
+**只改必须改的地方，只清理自己引入的冗余。**
 
-**Touch only what you must. Clean up only your own mess.**
+修改现有代码时：
 
-When editing existing code:
+- 不要顺手“优化”无关的邻近代码、注释或格式。
+- 不要重构没有出问题的代码。
+- 遵循现有代码风格，即使你个人习惯不同。
+- 如果发现无关的死代码，可以提及，但不要擅自删除。
 
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
+当你的改动产生了孤立代码时：
 
-When your changes create orphans:
+- 删除因**本次修改**而不再使用的导入、变量或函数。
+- 除非被明确要求，否则不要删除原本就存在的死代码。
 
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
+检验标准：每一行改动都应直接对应本次需求。
 
-The test: Every changed line should trace directly to the user's request.
+## 4. 目标驱动执行
 
-## 4. Goal-Driven Execution
+**定义可验证的成功标准，持续验证直到通过。**
 
-**Define success criteria. Loop until verified.**
+将任务转化为可验证的目标：
 
-Transform tasks into verifiable goals:
+- “添加校验” → “先编写非法输入测试，再使其全部通过”
+- “修复 Bug” → “先编写能复现问题的测试，再使其通过”
+- “重构 X” → “确保重构前后的测试全部通过”
 
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
+对于多步骤任务，先给出简明计划：
 
-For multi-step tasks, state a brief plan:
-
+```text
+1. [步骤] → 验证：[检查项]
+2. [步骤] → 验证：[检查项]
+3. [步骤] → 验证：[检查项]
 ```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
 
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+明确的成功标准能让你独立闭环验证；模糊的标准（如“让它能跑”）只会带来反复确认。
 
 ---
 
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+**如果这些准则起效了，你会看到：** diff 中的无关改动更少、因过度复杂导致的返工更少、澄清问题发生在实现之前而非出错之后。
 
-## Coding Practices
+## 编码规范
 
-### Code Organization
+### 代码组织
 
-- **Single responsibility**: Each source file should have a clear, focused scope/purpose
-- **Split large files**: Break files when they become large or handle too many concerns
-- **Type separation**: Follow existing conventions; extract types only when actual reuse or complexity justifies it. Avoid over-abstraction for single-use code
-- **Constants extraction**: Follow existing conventions; keep single-use constants local unless complexity justifies separation
-
-### Runtime Environment
-
-- **Prefer isomorphic code**: Write runtime-agnostic code that works in Node, browser, and workers whenever possible
-- **Clear runtime indicators**: When code is environment-specific, add a comment at the top of the file:
-
-```ts
-// @env node
-// @env browser
-```
+- **单一职责**：每个源文件应有清晰、聚焦的职责范围与用途。
+- **拆分大文件**：当文件过大或承担过多职责时进行合理拆分。
+- **类型分离**：遵循既有习惯；仅在实际复用或复杂度需要时提取类型，避免为单次使用的代码过度抽象。
+- **常量提取**：遵循既有习惯；单次使用的常量就近保留，仅在复杂度需要时提取分离。
 
 ### TypeScript
 
-- **Explicit return types**: Declare return types explicitly when possible
-- **Avoid complex inline types**: Extract complex types into dedicated `type` or `interface` declarations
+- **显式返回类型**：尽可能显式声明函数返回类型。
+- **避免复杂内联类型**：将复杂类型提取为独立的 `type` 或 `interface` 声明。
 
-### Comments
+### CSS 样式
 
-- **Required comments**: All code must have comments; maintain corresponding comments for all code additions and modifications
-- **Current behavior and intent**: Describe current behavior, business intent, or constraints, without refactoring-process commentary
+- **BEM 命名**：类名遵循 BEM 规范，禁止 `.title`、`.label`、`.box`、`.wd300` 等泛化或纯视觉缩写命名。
+- **样式隔离**：组件样式启用作用域隔离（如 `scoped`、CSS Modules）；仅全项目复用样式写入全局文件。
+- **限定覆写**：覆写第三方或子组件样式须限定外层作用域（如 `.order-form .third-party-label`），禁止裸写污染全局。
+
+### 注释要求
+
+- **适度完整**：保持必要注释并随改动同步维护；不为简单跳转、普通节点等显而易见的单行代码添加冗余注释。
+- **关键逻辑必注**：核心业务及复杂函数中的关键步骤（如多阶段流程、状态流转、边界分支）须分段注释。
+- **说明行为与意图**：聚焦当前行为、业务意图或约束，不记录修改或重构过程。
