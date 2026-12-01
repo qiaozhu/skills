@@ -9,7 +9,7 @@
 | 上游通用 skills | `sources/`（脚本按需克隆，git-ignored）与对应 `skills/` | Git 合并上游 `antfu/skills` |
 | 自有 / 附加完整 skill | `skills/yxzn-lib/`，注册到 `meta.ts` 的 `manual` | 专用脚本同步，禁止与上游输出重名 |
 | 私有库同步脚本 | `scripts/sync-yxzn-lib.ts`、`yxzn-lib-sync.auth.example.json` | 随私有库输出格式单独维护 |
-| 编码规范 | 根 `CODING_PRACTICES.md` | 直接覆盖更新，在 `AGENTS.md` / `CLAUDE.md` 首行引入 `@CODING_PRACTICES.md` |
+| 编码规范 | 根 `CODING_PRACTICES.md` | 直接覆盖更新；`AGENTS.md` 首行引入 `@CODING_PRACTICES.md`，`CLAUDE.md` 已有时首行引入 `@CODING_PRACTICES.md`、缺失时新建并写入 `@AGENTS.md` |
 | 业务目录、依赖版本、构建与验证命令 | 业务项目的 `AGENTS.md` | 各业务项目维护 |
 
 通用编码规范统一维护在 `CODING_PRACTICES.md`，不逐个改写上游 skills；通用 skills 应根据目标项目的实际依赖版本判断 API 适用性。
@@ -18,13 +18,25 @@
 
 ## 安装与业务项目更新
 
+在业务项目根目录运行以下任一命令即可完成一站式安装（默认直接安装到 `.agents/skills`，不弹出 agent 选择提示；macOS / Linux 直接运行，Windows 请在 **Git Bash** 中执行）：
+
 ```bash
-# 在业务项目交互式自选、安装全部或指定 skills。
+# 交互式一站式多选（↑↓ 移动、Space 勾选、Ctrl+A 全选、输入关键字搜索、Enter 确认）
+curl -fsSL https://raw.githubusercontent.com/qiaozhu/skills/main/scripts/install.sh | sh
+
+# 一键全选安装（跳过交互提示）
+curl -fsSL https://raw.githubusercontent.com/qiaozhu/skills/main/scripts/install.sh | sh -s -- --all
+```
+
+单独安装或日常更新已安装 skills：
+
+```bash
+# 交互式自选、安装全部或指定 qiaozhu/skills
 pnpx skills add qiaozhu/skills
 pnpx skills add qiaozhu/skills --skill='*'
 pnpx skills add qiaozhu/skills --skill yxzn-lib
 
-# 在业务项目根目录更新项目级 skills。
+# 在业务项目根目录更新项目级 skills（会同步各自原仓库的最新版本）
 pnpx skills update --project --yes
 ```
 
@@ -32,10 +44,10 @@ pnpx skills update --project --yes
 
 ## 编码规范
 
-[CODING_PRACTICES.md](../CODING_PRACTICES.md) 是通用编码规范文档，不属于 skill 安装目录，不会随 `skills update` 更新。在业务项目根目录运行以下脚本，即可直接下载覆盖 `CODING_PRACTICES.md`，并在 `AGENTS.md` 和 `CLAUDE.md` 首行自动引入 `@CODING_PRACTICES.md`（已引入时跳过，文件不存在时自动创建）：
+[CODING_PRACTICES.md](../CODING_PRACTICES.md) 是通用编码规范文档，不属于 skill 安装目录，不会随 `skills update` 更新。若仅需单独更新 `CODING_PRACTICES.md`，运行以下命令会自动覆盖 `CODING_PRACTICES.md`，在 `AGENTS.md` 顶部插入 `@CODING_PRACTICES.md`（不存在则创建），并在 `CLAUDE.md` 已存在时顶部插入 `@CODING_PRACTICES.md`（已引入 `@CODING_PRACTICES.md` 或 `@AGENTS.md` 时跳过；不存在则新建并在首行写入 `@AGENTS.md`）：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qiaozhu/skills/main/scripts/install-coding-practices.sh | sh
+curl -fsSL https://raw.githubusercontent.com/qiaozhu/skills/main/scripts/install.sh | sh -s -- --coding-only
 ```
 
 ## 同步与维护流程
@@ -53,7 +65,7 @@ git merge upstream/main
 
 - `meta.ts`：在 `manual` 数组末尾追加 `'yxzn-lib'`。
 - `.gitignore`：保留对本地凭据文件 `yxzn-lib-sync.auth.json` 的忽略规则。
-- fork 独立文件：`skills/yxzn-lib/`、`scripts/sync-yxzn-lib.ts`、`scripts/install-coding-practices.sh`、`yxzn-lib-sync.auth.example.json`、`CODING_PRACTICES.md`、`CLAUDE.md` 与 `.github/README.md`。
+- fork 独立文件：`skills/yxzn-lib/`、`scripts/sync-yxzn-lib.ts`、`scripts/install.sh`、`yxzn-lib-sync.auth.example.json`、`CODING_PRACTICES.md`、`CLAUDE.md` 与 `.github/README.md`。
 
 上游合并后如依赖版本有更新，可执行以下指令同步本地 `node_modules`（`--ignore-scripts` 可跳过 `prepare` 自动克隆全部 `sources/`）：
 
