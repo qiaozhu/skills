@@ -9,10 +9,10 @@
 | 上游通用 skills | `sources/`（脚本按需克隆，git-ignored）与对应 `skills/` | Git 合并上游 `antfu/skills` |
 | 自有 / 附加完整 skill | `skills/yxzn-lib/`，注册到 `meta.ts` 的 `manual` | 专用脚本同步，禁止与上游输出重名 |
 | 私有库同步脚本 | `scripts/sync-yxzn-lib.ts`、`yxzn-lib-sync.auth.example.json` | 随私有库输出格式单独维护 |
-| 团队编码要求 | 根 `CODING_PRACTICES.md`、`CLAUDE.md` | 单独审查与分发，不随 skills 安装自动导入 |
+| 编码规范 | 根 `CODING_PRACTICES.md` | 直接覆盖更新，在 `AGENTS.md` / `CLAUDE.md` 首行引入 `@CODING_PRACTICES.md` |
 | 业务目录、依赖版本、构建与验证命令 | 业务项目的 `AGENTS.md` | 各业务项目维护 |
 
-所有代码必须写注释，遵循既有习惯、避免单次使用的过度抽象。这些要求维护在自有规范中，不逐个改写上游 skills。通用 skills 应根据目标项目的实际依赖版本判断 API 适用性；来源版本说明用于追溯，不代表所有使用方都必须采用该版本。
+通用编码规范统一维护在 `CODING_PRACTICES.md`，不逐个改写上游 skills；通用 skills 应根据目标项目的实际依赖版本判断 API 适用性。
 
 业务项目将 `.agents/skills/` 当作安装产物，不直接定制。更新前检查 Git 状态并保存已有改动，更新后审查 skills 和 `skills-lock.json` 的差异。
 
@@ -23,37 +23,19 @@
 pnpx skills add qiaozhu/skills --skill='*'
 pnpx skills add qiaozhu/skills --skill yxzn-lib
 
-# 需要代码审查 skill 时直接从原仓库安装。
-pnpx skills add awesome-skills/code-review-skill
-
 # 在业务项目根目录更新项目级 skills。
 pnpx skills update --project --yes
 ```
 
 `--project` 限定项目级安装；更新按来源记录执行，不能代替本地定制的合并工具。CLI 使用说明见 [skills](https://github.com/vercel-labs/skills)。
 
-## 编码规范模板
+## 编码规范
 
-[CODING_PRACTICES.md](../CODING_PRACTICES.md) 是 fork 自有规范，不属于 skill 安装目录。业务项目可复制规则到 `AGENTS.md`，或保存该文件并在 `AGENTS.md` 中明确要求读取。业务差异继续写在项目 `AGENTS.md` 中。
-
-模板更新先下载为新文件，再人工比较，避免覆盖项目已有规则：
+[CODING_PRACTICES.md](../CODING_PRACTICES.md) 是通用编码规范文档，不属于 skill 安装目录，不会随 `skills update` 更新。在业务项目根目录运行以下脚本，即可直接下载覆盖 `CODING_PRACTICES.md`，并在 `AGENTS.md` 和 `CLAUDE.md` 首行自动引入 `@CODING_PRACTICES.md`（已引入时跳过，文件不存在时自动创建）：
 
 ```bash
-# 下载候选版本，不覆盖业务项目已有规范。
-curl -fL -o CODING_PRACTICES.upstream.md https://raw.githubusercontent.com/qiaozhu/skills/main/CODING_PRACTICES.md
-# 存在本地规范时比较；diff 返回 1 表示存在差异。
-git diff --no-index -- CODING_PRACTICES.md CODING_PRACTICES.upstream.md
+curl -fsSL https://raw.githubusercontent.com/qiaozhu/skills/main/scripts/install-coding-practices.sh | sh
 ```
-
-选择需要的修改合并后，在 `AGENTS.md` 中使用明确指令：
-
-```markdown
-阅读并遵循 [CODING_PRACTICES.md](CODING_PRACTICES.md)。
-所有代码必须写注释；遵循既有习惯、避免单次使用的过度抽象。
-项目明确要求优先于第三方 skills 中的通用建议。
-```
-
-不要假设所有 agent 都支持 `@文件` 自动导入，也不要把 `skills update` 当成规范模板更新命令。
 
 ## 同步与维护流程
 
@@ -70,7 +52,7 @@ git merge upstream/main
 
 - `meta.ts`：在 `manual` 数组末尾追加 `'yxzn-lib'`。
 - `.gitignore`：保留对本地凭据文件 `yxzn-lib-sync.auth.json` 的忽略规则。
-- fork 独立文件：`skills/yxzn-lib/`、`scripts/sync-yxzn-lib.ts`、`yxzn-lib-sync.auth.example.json`、`CODING_PRACTICES.md`、`CLAUDE.md` 与 `.github/README.md`。
+- fork 独立文件：`skills/yxzn-lib/`、`scripts/sync-yxzn-lib.ts`、`scripts/install-coding-practices.sh`、`yxzn-lib-sync.auth.example.json`、`CODING_PRACTICES.md`、`CLAUDE.md` 与 `.github/README.md`。
 
 上游合并后如依赖版本有更新，可执行以下指令同步本地 `node_modules`（`--ignore-scripts` 可跳过 `prepare` 自动克隆全部 `sources/`）：
 
